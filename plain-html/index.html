@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  منصة "غزة تتعلم" - نسخة ملف واحد بسيط (HTML + CSS + JavaScript)
+  هاي النسخة معمولة للتعلّم: نفس فكرة المنصة الحقيقية بس بملف واحد
+  بتقدر تفتحه بأي متصفح وتقرا الكود وتفهمه.
+
+  الملف مقسوم 3 أجزاء:
+  1) <style>  = تنسيق الشكل (ألوان، أزرار، كروت)
+  2) <body>   = هيكل الصفحة (شاشات: دخول، مواد، درس، اختبار، تقدم)
+  3) <script> = المنطق (البرمجة): الانتقال بين الشاشات، حفظ التقدم
+============================================================ -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <!-- هاد السطر بيخلي الصفحة تتكيّف مع شاشة الموبايل -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>غزة تتعلم</title>
+  <style>
+    /* ===== 1) التنسيق (CSS) ===== */
+
+    /* متغيرات الألوان: بنعرفها مرة وحدة وبنستعملها بكل مكان */
+    :root {
+      --green: #0f7b3d;
+      --bg: #f6f8f6;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* الحاوية الرئيسية: عرضها محدود عشان تضل مرتبة عالكمبيوتر */
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+    /* الترويسة الخضرا فوق كل شاشة */
+    .app-header {
+      background: var(--green);
+      color: #fff;
+      padding: 20px 16px;
+      border-radius: 0 0 20px 20px;
+    }
+    .app-header h1 { font-size: 1.4rem; }
+    .app-header p { opacity: 0.9; font-size: 0.9rem; margin-top: 4px; }
+
+    /* الكرت الأبيض اللي بنحط فيه المحتوى */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* الزر الأساسي */
+    .btn {
+      display: block;
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .btn.secondary { background: #e5e7eb; color: var(--text); }
+    .btn:disabled { background: #9ca3af; }
+
+    /* خانة الإدخال */
+    .input {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1rem;
+      border: 2px solid #d1d5db;
+      border-radius: 14px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .input:focus { outline: none; border-color: var(--green); }
+
+    /* سطر الدرس بقائمة الدروس */
+    .lesson-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      cursor: pointer;
+    }
+    .meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* الشارة الصغيرة (خلصت / ابدأ) */
+    .badge { font-size: 0.8rem; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+    .badge.done { background: #dcfce7; color: #166534; }
+    .badge.todo { background: #e0f2e9; color: #0a5c2e; }
+
+    /* شريط التقدم */
+    .progress-bar { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-bar > div { height: 100%; background: var(--green); }
+
+    /* زر خيار بالاختبار */
+    .quiz-option {
+      display: block; width: 100%; text-align: right;
+      background: var(--card); border: 2px solid #d1d5db;
+      border-radius: 14px; padding: 14px; font-size: 1.05rem;
+      margin-top: 10px; cursor: pointer;
+    }
+    .quiz-option.correct { border-color: var(--green); background: #dcfce7; }
+    .quiz-option.wrong { border-color: #dc2626; background: #fee2e2; }
+
+    .note {
+      background: #fffbeb; color: #92400e;
+      border-radius: 14px; padding: 10px 14px;
+      font-size: 0.85rem; margin-top: 12px;
+    }
+
+    .back { display: inline-block; color: #0a5c2e; margin-top: 12px; cursor: pointer; font-size: 0.9rem; }
+
+    /* إخفاء الشاشات: كل شاشة div ومنتحكم بظهورها بالجافاسكربت */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* التجاوب: عالتابلت عمودين، وعالكمبيوتر 3 */
+    @media (min-width: 600px) {
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .grid .card { margin-top: 0; }
+    }
+    @media (min-width: 1024px) {
+      .container { max-width: 960px; }
+      .grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== 2) هيكل الصفحة (HTML) =====
+       كل "شاشة" هي div بكلاس screen. وحدة بس بتكون ظاهرة (active).
+       الجافاسكربت تحت بتبدل بيناتهم. -->
+
+  <!-- شاشة الدخول -->
+  <div id="screen-login" class="screen active">
+    <div class="container">
+      <div class="app-header">
+        <h1>غزة تتعلم 🎓</h1>
+        <p>ذاكر بأي وقت، حتى بدون نت</p>
+      </div>
+      <div class="card">
+        <h3>شو اسمك؟</h3>
+        <input id="input-name" class="input" placeholder="اكتب اسمك" />
+        <h3 style="margin-top:16px">مستواك الدراسي؟</h3>
+        <button id="btn-tawjihi" class="btn">توجيهي</button>
+        <button id="btn-jam3a" class="btn secondary">جامعة</button>
+        <button id="btn-start" class="btn" disabled>ابدأ التعلّم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة المواد (الرئيسية) -->
+  <div id="screen-home" class="screen">
+    <div class="container">
+      <div class="app-header">
+        <h1 id="home-title">أهلًا 👋</h1>
+        <p id="home-sub">اختر المادة وابدأ</p>
+      </div>
+      <div id="home-note"></div>
+      <div id="courses-list" class="grid"></div>
+      <span class="back" onclick="goTo('screen-progress')">📊 صفحة تقدمي</span>
+    </div>
+  </div>
+
+  <!-- شاشة المادة: قائمة الدروس -->
+  <div id="screen-course" class="screen">
+    <div class="container">
+      <div class="app-header">
+        <h1 id="course-title"></h1>
+        <p id="course-desc"></p>
+      </div>
+      <div id="lessons-list"></div>
+      <span class="back" onclick="renderHome(); goTo('screen-home')">← رجوع لموادي</span>
+    </div>
+  </div>
+
+  <!-- شاشة الدرس -->
+  <div id="screen-lesson" class="screen">
+    <div class="container">
+      <div class="app-header">
+        <h1 id="lesson-title"></h1>
+        <p id="lesson-meta"></p>
+      </div>
+      <div class="card" id="lesson-body" style="white-space:pre-line; line-height:1.9"></div>
+      <div id="lesson-actions"></div>
+      <span class="back" id="lesson-back">← رجوع للمادة</span>
+    </div>
+  </div>
+
+  <!-- شاشة الاختبار -->
+  <div id="screen-quiz" class="screen">
+    <div class="container">
+      <div class="app-header">
+        <h1 id="quiz-title"></h1>
+        <p id="quiz-counter"></p>
+      </div>
+      <div class="card" id="quiz-card"></div>
+      <div id="quiz-actions"></div>
+    </div>
+  </div>
+
+  <!-- شاشة التقدم -->
+  <div id="screen-progress" class="screen">
+    <div class="container">
+      <div class="app-header">
+        <h1>📊 تقدمي</h1>
+        <p id="progress-name"></p>
+      </div>
+      <div id="progress-list"></div>
+      <span class="back" onclick="goTo('screen-home')">← رجوع</span>
+    </div>
+  </div>
+
+  <script>
+    /* ===== 3) المنطق (JavaScript) ===== */
+
+    /* ---- البيانات: المواد والدروس والأسئلة ----
+       بالمنصة الحقيقية هاي البيانات بتيجي من قاعدة بيانات (Supabase).
+       هون حطيناها ثابتة عشان نتعلم. */
+    const courses = [
+      { id: 'math',   title: 'الرياضيات',    level: 'توجيهي', description: 'مادة الرياضيات للفرع العلمي - توجيهي' },
+      { id: 'arabic', title: 'اللغة العربية', level: 'توجيهي', description: 'مادة اللغة العربية - توجيهي' },
+    ];
+
+    const lessons = [
+      {
+        id: 'math-l1', courseId: 'math', title: 'الدرس الأول: النهايات', sizeMb: 0.2,
+        body: `النهاية هي القيمة التي يقترب منها الاقتران عندما يقترب س من قيمة معينة.
+
+مثال 1: نهاية (س + 2) عندما س ← 3 تساوي 5، لأننا نعوض مباشرة.
+مثال 2: نهاية (س² - 1)/(س - 1) عندما س ← 1: نحلل البسط (س-1)(س+1) ونختصر، فتصبح النهاية = س + 1 = 2.
+
+قواعد النهايات:
+- نهاية مجموع اقترانين = مجموع نهايتيهما
+- نهاية حاصل ضرب اقترانين = حاصل ضرب نهايتيهما
+- نهاية الاقتران الثابت = الثابت نفسه`,
+      },
+      {
+        id: 'math-l2', courseId: 'math', title: 'الدرس الثاني: الاتصال', sizeMb: 0.2,
+        body: `الاقتران متصل عند نقطة أ إذا تحقق:
+1) ق(أ) موجودة
+2) نهاية ق(س) عندما س ← أ موجودة
+3) النهاية تساوي قيمة الاقتران
+
+الاقتران غير متصل عند وجود قفزة أو ثقب.`,
+      },
+      {
+        id: 'arabic-l1', courseId: 'arabic', title: 'الدرس الأول: النعت', sizeMb: 0.15,
+        body: `النعت: تابع يصف المنعوت ويبين صفة فيه.
+
+النعت يتبع المنعوت في 4 أمور:
+1) الإعراب  2) التعريف والتنكير  3) التذكير والتأنيث  4) العدد
+
+مثال: جاء الطالبُ المجتهدُ. النعت: المجتهدُ`,
+      },
+    ];
+
+    const quizzes = {
+      'math-l1': [
+        { q: 'نهاية (س + 2) عندما س ← 3 تساوي:', options: ['3', '5', '2', '6'], correct: 1 },
+        { q: 'نهاية (س² - 1)/(س - 1) عندما س ← 1 تساوي:', options: ['0', '1', '2', 'غير موجودة'], correct: 2 },
+        { q: 'نهاية الاقتران الثابت تساوي:', options: ['صفر', 'الثابت نفسه', 'س', 'غير موجودة'], correct: 1 },
+      ],
+      'math-l2': [
+        { q: 'الاقتران متصل عند نقطة إذا:', options: ['قيمته كبيرة', 'النهاية تساوي قيمته عند النقطة', 'معرّف فقط', 'لا شيء'], correct: 1 },
+        { q: 'وجود قفزة يعني أن الاقتران:', options: ['متصل', 'غير متصل', 'ثابت', 'خطي'], correct: 1 },
+      ],
+      'arabic-l1': [
+        { q: 'النعت يتبع المنعوت في:', options: ['الإعراب فقط', 'أربعة أمور', 'التذكير فقط', 'لا يتبعه'], correct: 1 },
+        { q: 'في "جاء الطالبُ المجتهدُ" النعت هو:', options: ['جاء', 'الطالبُ', 'المجتهدُ', 'لا يوجد'], correct: 2 },
+      ],
+    };
+
+    /* ---- الحفظ على الجهاز ----
+       localStorage: مخزن بسيط بالمتصفح بيضل محفوظ حتى لو سكّرت الصفحة.
+       هاد أساس فكرة "يشتغل بدون نت": البيانات على جهاز الطالب نفسه. */
+    function getProfile() {
+      return JSON.parse(localStorage.getItem('profile') || 'null');
+    }
+    function getProgress() {
+      return JSON.parse(localStorage.getItem('progress') || '{}');
+    }
+    function saveProgress(p) {
+      localStorage.setItem('progress', JSON.stringify(p));
+    }
+
+    /* ---- التنقل بين الشاشات ----
+       بنخفي كل الشاشات وبنظهر بس المطلوبة */
+    function goTo(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    /* ---- شاشة الدخول ---- */
+    let chosenLevel = 'توجيهي';
+    const inputName = document.getElementById('input-name');
+    const btnStart = document.getElementById('btn-start');
+    const btnTawjihi = document.getElementById('btn-tawjihi');
+    const btnJam3a = document.getElementById('btn-jam3a');
+
+    inputName.addEventListener('input', () => {
+      btnStart.disabled = !inputName.value.trim();
+    });
+    btnTawjihi.addEventListener('click', () => {
+      chosenLevel = 'توجيهي';
+      btnTawjihi.className = 'btn';
+      btnJam3a.className = 'btn secondary';
+    });
+    btnJam3a.addEventListener('click', () => {
+      chosenLevel = 'جامعة';
+      btnJam3a.className = 'btn';
+      btnTawjihi.className = 'btn secondary';
+    });
+    btnStart.addEventListener('click', () => {
+      localStorage.setItem('profile', JSON.stringify({ name: inputName.value.trim(), level: chosenLevel }));
+      renderHome();
+      goTo('screen-home');
+    });
+
+    /* ---- شاشة المواد ---- */
+    function renderHome() {
+      const profile = getProfile();
+      document.getElementById('home-title').textContent = 'أهلًا ' + (profile?.name || '') + ' 👋';
+      document.getElementById('home-sub').textContent = (profile?.level || '') + ' - اختر المادة وابدأ';
+
+      // ملاحظة "بدون نت" بتظهر إذا المتصفح مقطوع
+      document.getElementById('home-note').innerHTML =
+        navigator.onLine ? '' : '<div class="note">أنت بدون نت هسا. الدروس المحمّلة شغالة عادي ✅</div>';
+
+      const list = document.getElementById('courses-list');
+      list.innerHTML = '';
+      courses
+        .filter(c => !profile || c.level === profile.level)
+        .forEach(c => {
+          const courseLessons = lessons.filter(l => l.courseId === c.id);
+          const pct = calcProgress(courseLessons.map(l => l.id));
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <h3>📚 ${c.title}</h3>
+            <p class="meta">${c.description}</p>
+            <div class="progress-bar"><div style="width:${pct}%"></div></div>
+            <p class="meta">الإنجاز: ${pct}%</p>
+            <button class="btn">متابعة</button>`;
+          card.querySelector('button').addEventListener('click', () => renderCourse(c.id));
+          list.appendChild(card);
+        });
+    }
+
+    function calcProgress(lessonIds) {
+      if (!lessonIds.length) return 0;
+      const p = getProgress();
+      const done = lessonIds.filter(id => p[id]?.done).length;
+      return Math.round((done / lessonIds.length) * 100);
+    }
+
+    /* ---- شاشة المادة ---- */
+    function renderCourse(courseId) {
+      const course = courses.find(c => c.id === courseId);
+      document.getElementById('course-title').textContent = '📚 ' + course.title;
+      document.getElementById('course-desc').textContent = course.description;
+
+      const p = getProgress();
+      const list = document.getElementById('lessons-list');
+      list.innerHTML = '';
+      lessons.filter(l => l.courseId === courseId).forEach(l => {
+        const row = document.createElement('div');
+        row.className = 'lesson-row';
+        row.innerHTML = `
+          <div>
+            <div>${l.title}</div>
+            <div class="meta">نص · حجم التحميل ${l.sizeMb} ميجا${p[l.id]?.downloaded ? ' · محمّل ⬇' : ''}</div>
+          </div>
+          ${p[l.id]?.done ? '<span class="badge done">✅ خلصت</span>' : '<span class="badge todo">ابدأ</span>'}`;
+        row.addEventListener('click', () => renderLesson(l.id));
+        list.appendChild(row);
+      });
+      goTo('screen-course');
+    }
+
+    /* ---- شاشة الدرس ---- */
+    let currentLesson = null;
+    function renderLesson(lessonId) {
+      currentLesson = lessons.find(l => l.id === lessonId);
+      document.getElementById('lesson-title').textContent = currentLesson.title;
+      document.getElementById('lesson-meta').textContent = 'نص · ' + currentLesson.sizeMb + ' ميجا';
+      document.getElementById('lesson-body').textContent = currentLesson.body;
+
+      const p = getProgress();
+      const actions = document.getElementById('lesson-actions');
+      actions.innerHTML = '';
+      if (p[lessonId]?.downloaded) {
+        actions.innerHTML += '<div class="note">الدرس محمّل على جهازك ✅ ما بتحتاج نت لتشوفه</div>';
+      } else {
+        const dl = document.createElement('button');
+        dl.className = 'btn';
+        dl.textContent = `⬇ حمّل الدرس بدون نت (${currentLesson.sizeMb} ميجا)`;
+        dl.addEventListener('click', () => {
+          // التحميل الحقيقي بالمنصة بيستخدم Cache API. هون بنسجل إنه انحمّل.
+          const pr = getProgress();
+          pr[lessonId] = { ...(pr[lessonId] || {}), downloaded: true };
+          saveProgress(pr);
+          renderLesson(lessonId);
+        });
+        actions.appendChild(dl);
+      }
+      const quizBtn = document.createElement('button');
+      quizBtn.className = 'btn';
+      quizBtn.textContent = 'ابدأ الاختبار';
+      quizBtn.addEventListener('click', () => renderQuiz(lessonId));
+      actions.appendChild(quizBtn);
+
+      document.getElementById('lesson-back').onclick = () => renderCourse(currentLesson.courseId);
+      goTo('screen-lesson');
+    }
+
+    /* ---- شاشة الاختبار ---- */
+    let quizState = null;
+    function renderQuiz(lessonId) {
+      quizState = { lessonId, index: 0, score: 0, picked: null, questions: quizzes[lessonId] };
+      const lesson = lessons.find(l => l.id === lessonId);
+      document.getElementById('quiz-title').textContent = 'اختبار: ' + lesson.title;
+      renderQuestion();
+      goTo('screen-quiz');
+    }
+
+    function renderQuestion() {
+      const { index, questions } = quizState;
+      const q = questions[index];
+      document.getElementById('quiz-counter').textContent = `سؤال ${index + 1} من ${questions.length}`;
+
+      const card = document.getElementById('quiz-card');
+      card.innerHTML = `<h3>${q.q}</h3>`;
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => pickAnswer(i));
+        card.appendChild(btn);
+      });
+      document.getElementById('quiz-actions').innerHTML = '';
+      quizState.picked = null;
+    }
+
+    function pickAnswer(i) {
+      if (quizState.picked !== null) return; // جواب واحد بس
+      quizState.picked = i;
+      const q = quizState.questions[quizState.index];
+      if (i === q.correct) quizState.score++;
+
+      // نلوّن الخيارات: الصح أخضر والغلط أحمر
+      const buttons = document.querySelectorAll('#quiz-card .quiz-option');
+      buttons.forEach((b, j) => {
+        if (j === q.correct) b.classList.add('correct');
+        else if (j === i) b.classList.add('wrong');
+      });
+
+      const actions = document.getElementById('quiz-actions');
+      const next = document.createElement('button');
+      next.className = 'btn';
+      const isLast = quizState.index + 1 >= quizState.questions.length;
+      next.textContent = isLast ? 'شوف النتيجة' : 'السؤال التالي';
+      next.addEventListener('click', () => {
+        if (isLast) finishQuiz();
+        else { quizState.index++; renderQuestion(); }
+      });
+      actions.appendChild(next);
+    }
+
+    function finishQuiz() {
+      const { questions, score, lessonId } = quizState;
+      const pct = Math.round((score / questions.length) * 100);
+
+      // بنسجل الدرس كمكتمل مع الدرجة
+      const pr = getProgress();
+      pr[lessonId] = { ...(pr[lessonId] || {}), done: true, score: pct };
+      saveProgress(pr);
+
+      const lesson = lessons.find(l => l.id === lessonId);
+      document.getElementById('quiz-title').textContent = 'النتيجة 🎯';
+      document.getElementById('quiz-counter').textContent = '';
+      document.getElementById('quiz-card').innerHTML = `
+        <h3 style="text-align:center">${score} من ${questions.length} (${pct}%)</h3>
+        <p class="meta" style="text-align:center">${pct >= 60 ? 'أحسنت! الدرس اتسجل كمكتمل ✅' : 'راجع الدرس وجرب مرة ثانية 💪'}</p>`;
+      const actions = document.getElementById('quiz-actions');
+      actions.innerHTML = '';
+      const back = document.createElement('button');
+      back.className = 'btn';
+      back.textContent = 'رجوع للمادة';
+      back.addEventListener('click', () => renderCourse(lesson.courseId));
+      actions.appendChild(back);
+    }
+
+    /* ---- شاشة التقدم ---- */
+    function renderProgress() {
+      const profile = getProfile();
+      document.getElementById('progress-name').textContent = profile?.name || '';
+      const p = getProgress();
+      const list = document.getElementById('progress-list');
+      list.innerHTML = '';
+      courses.forEach(c => {
+        const ids = lessons.filter(l => l.courseId === c.id).map(l => l.id);
+        const pct = calcProgress(ids);
+        const scores = ids.map(id => p[id]?.score).filter(s => s !== undefined);
+        const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${c.title} (${c.level})</h3>
+          <div class="progress-bar"><div style="width:${pct}%"></div></div>
+          <p class="meta">الإنجاز ${pct}%${avg !== null ? ' · معدل الدرجات ' + avg + '%' : ''}</p>`;
+        list.appendChild(card);
+      });
+    }
+    // كل ما يفتح شاشة التقدم نحدثها
+    document.querySelector('#screen-progress .back'); // no-op
+    const _goTo = goTo;
+    goTo = function (id) {
+      if (id === 'screen-progress') renderProgress();
+      _goTo(id);
+    };
+
+    /* ---- أول تشغيل: إذا مسجل من قبل، ندخل عالرئيسية مباشرة ---- */
+    if (getProfile()) {
+      renderHome();
+      goTo('screen-home');
+    }
+  </script>
+</body>
+</html>
