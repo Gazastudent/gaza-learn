@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>غزة تتعلم | Gaza Learn</title>
+  <style>
+    /* ===== التنسيق العام | General page style ===== */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f4f6f8;
+      color: #222;
+    }
+
+    /* ===== الترويسة | Header ===== */
+    header {
+      background-color: #0f7b3d;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    header p {
+      margin: 5px 0 0;
+    }
+
+    /* ===== قائمة التنقل | Navigation menu ===== */
+    nav {
+      background-color: #0a5c2e;
+      text-align: center;
+      padding: 10px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 12px;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== محتوى الصفحة | Page content ===== */
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    section {
+      background-color: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+
+    section h2 {
+      color: #0f7b3d;
+      border-bottom: 2px solid #0f7b3d;
+      padding-bottom: 5px;
+    }
+
+    /* ===== كروت المواد | Course cards ===== */
+    .course {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 10px;
+    }
+
+    .course h3 {
+      margin: 0 0 5px;
+    }
+
+    /* ===== جدول الأسعار | Pricing table ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #0f7b3d;
+      color: white;
+    }
+
+    /* ===== الزر | Button ===== */
+    .button {
+      display: inline-block;
+      background-color: #0f7b3d;
+      color: white;
+      padding: 10px 20px;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+
+    /* ===== التذييل | Footer ===== */
+    footer {
+      background-color: #0a5c2e;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== الترويسة | Header ===== -->
+  <header>
+    <h1>غزة تتعلم | Gaza Learn</h1>
+    <p>التعليم مستمر حتى مع ضعف الإنترنت | Education continues, even with weak internet</p>
+  </header>
+
+  <!-- ===== قائمة التنقل | Navigation menu ===== -->
+  <nav>
+    <a href="#home">الرئيسية | Home</a>
+    <a href="#courses">المواد | Courses</a>
+    <a href="#pricing">الأسعار | Pricing</a>
+    <a href="#contact">تواصل | Contact</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- ===== قسم الترحيب | Welcome section ===== -->
+    <section id="home">
+      <h2>أهلاً بك | Welcome</h2>
+      <p>
+        غزة تتعلم هي منصة تعلّم عن بعد لطلاب غزة (توجيهي وجامعة).
+        الطالب يحمّل دروسه عندما يتوفر إنترنت ويذاكرها لاحقًا بدون اتصال.
+      </p>
+      <p dir="ltr">
+        Gaza Learn is a distance-learning platform for students in Gaza
+        (Tawjihi and university). Students download their lessons when
+        internet is available and study them later without a connection.
+      </p>
+      <ul>
+        <li>دروس خفيفة تنحمّل بثوانٍ | Light lessons that download in seconds</li>
+        <li>تعمل على الموبايلات القديمة والشبكات الضعيفة | Works on old phones and weak networks</li>
+        <li>اختبار قصير بعد كل درس | Short quiz after each lesson</li>
+        <li>استهلاك قليل للبطارية | Low battery usage</li>
+      </ul>
+      <a class="button" href="#courses">شاهد المواد | View Courses</a>
+    </section>
+
+    <!-- ===== قسم المواد | Courses section ===== -->
+    <section id="courses">
+      <h2>المواد | Courses</h2>
+
+      <div class="course">
+        <h3>الرياضيات (توجيهي) | Mathematics (Tawjihi)</h3>
+        <p>12 درسًا يغطي منهج التوجيهي كاملًا | 12 lessons covering the full curriculum</p>
+      </div>
+
+      <div class="course">
+        <h3>الفيزياء (توجيهي) | Physics (Tawjihi)</h3>
+        <p>10 دروس بشرح مبسط وأمثلة محلولة | 10 lessons with solved examples</p>
+      </div>
+
+      <div class="course">
+        <h3>أساسيات البرمجة (جامعة) | Programming Basics (University)</h3>
+        <p>مقدمة في HTML وCSS وحل المشكلات | Introduction to HTML, CSS and problem solving</p>
+      </div>
+    </section>
+
+    <!-- ===== قسم الأسعار | Pricing section ===== -->
+    <section id="pricing">
+      <h2>باقات الاشتراك | Subscription Plans</h2>
+      <table>
+        <tr>
+          <th>الباقة | Plan</th>
+          <th>السعر | Price</th>
+          <th>الميزات | What you get</th>
+        </tr>
+        <tr>
+          <td>مجانية | Free</td>
+          <td>$0</td>
+          <td>دروس أساسية | Basic lessons</td>
+        </tr>
+        <tr>
+          <td>طالب | Student</td>
+          <td>$3 / شهر | month</td>
+          <td>كل الدروس + الاختبارات | All lessons + quizzes</td>
+        </tr>
+        <tr>
+          <td>معلم | Teacher</td>
+          <td>$10 / شهر | month</td>
+          <td>أدوات إدارة الصفوف | Class management tools</td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ===== قسم التواصل | Contact section ===== -->
+    <section id="contact">
+      <h2>تواصل معنا | Contact</h2>
+      <p dir="ltr">Email: info@gazalearn.example</p>
+      <p>الموقع: غزة، فلسطين | Location: Gaza, Palestine</p>
+    </section>
+
+  </div>
+
+  <!-- ===== التذييل | Footer ===== -->
+  <footer>
+    <p>غزة تتعلم &copy; 2026 | Gaza Learn - Made by a student from Gaza</p>
+  </footer>
+
+</body>
+</html>
