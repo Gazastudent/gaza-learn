@@ -15,14 +15,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ar" dir="rtl">
       <head>
-        <link rel="manifest" href="manifest.webmanifest" />
+        <link rel="manifest" href="/gaza-learn/manifest.webmanifest" />
       </head>
       <body>
         {children}
         <script
           dangerouslySetInnerHTML={{
             __html: `if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('/gaza-learn/sw.js').catch(() => {}));
 }`,
           }}
         />
