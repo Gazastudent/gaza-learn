@@ -1,0 +1,19 @@
+{
+  "name": "غزة تتعلم",
+  "short_name": "غزة تتعلم",
+  "description": "منصة تعلّم عن بعد لطلاب غزة، تعمل بإنترنت ضعيف وبدون اتصال",
+  "start_url": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f6f8f6",
+  "theme_color": "#0f7b3d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
