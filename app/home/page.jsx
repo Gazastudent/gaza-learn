@@ -3,20 +3,28 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { courses, getCourseLessons } from '../../lib/data';
-import { getProfile, courseProgress } from '../../lib/offline';
+import { getProfile, courseProgress, syncProgressFromCloud } from '../../lib/offline';
 
 export default function Home() {
   const [profile, setProfile] = useState(null);
   const [progress, setProgress] = useState({});
   const [online, setOnline] = useState(true);
 
-  useEffect(() => {
-    setProfile(getProfile());
+  function recompute() {
     const map = {};
     courses.forEach((c) => {
       map[c.id] = courseProgress(getCourseLessons(c.id).map((l) => l.id));
     });
     setProgress(map);
+  }
+
+  useEffect(() => {
+    setProfile(getProfile());
+    recompute();
+    // المرحلة 3: سحب تقدم المستخدم من السيرفر (مزامنة بين الأجهزة)
+    syncProgressFromCloud().then((changed) => {
+      if (changed) recompute();
+    });
     setOnline(navigator.onLine);
     const on = () => setOnline(true);
     const off = () => setOnline(false);

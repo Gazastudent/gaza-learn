@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { saveProfile, registerUser, loginUser } from '../../lib/offline';
+import { saveProfile, registerUser, loginUser, syncProgressFromCloud } from '../../lib/offline';
+import { canUseCloud, cloudRegister, cloudLogin } from '../../lib/cloud';
 
-// المرحلة 1 (نموذج أولي): حسابات بالإيميل وكلمة سر، محفوظة محليًا على الجهاز فقط
-// المرحلة 3: حسابات حقيقية وآمنة على السيرفر (Supabase) مع مزامنة بين الأجهزة
+// المرحلة 3: حسابات حقيقية على السيرفر (Supabase) مع مزامنة بين الأجهزة.
+// بدون نت: نرجع للحسابات المحلية على الجهاز.
 export default function Login() {
   const router = useRouter();
   const [tab, setTab] = useState('register'); // register | login
@@ -14,11 +15,19 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [level, setLevel] = useState('توجيهي');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  function doRegister() {
+  async function doRegister() {
     setError('');
-    if (!name.trim() || !email.trim() || !password) return;
-    const res = registerUser({ name, email, password, level });
+    if (!name.trim() || !email.trim() || !password || busy) return;
+    setBusy(true);
+    let res = null;
+    if (canUseCloud()) {
+      res = await cloudRegister({ name, email, password, level });
+      if (!res.ok && res.error === 'NETWORK') res = null; // نت ضعيف: نرجع محلي
+    }
+    if (!res) res = registerUser({ name, email, password, level });
+    setBusy(false);
     if (!res.ok) {
       setError(res.error);
       return;
@@ -27,15 +36,25 @@ export default function Login() {
     router.push('/home');
   }
 
-  function doLogin() {
+  async function doLogin() {
     setError('');
-    if (!email.trim() || !password) return;
-    const res = loginUser(email, password);
+    if (!email.trim() || !password || busy) return;
+    setBusy(true);
+    let res = null;
+    if (canUseCloud()) {
+      res = await cloudLogin(email, password);
+      if (!res.ok && res.error === 'NETWORK') res = null;
+    }
+    if (!res) res = loginUser(email, password);
+    if (res.ok) {
+      saveProfile({ name: res.user.name, email: res.user.email, level: res.user.level });
+      await syncProgressFromCloud();
+    }
+    setBusy(false);
     if (!res.ok) {
       setError(res.error);
       return;
     }
-    saveProfile({ name: res.user.name, email: res.user.email, level: res.user.level });
     router.push('/home');
   }
 
@@ -116,13 +135,13 @@ export default function Login() {
           <button
             className="btn"
             onClick={doRegister}
-            disabled={!name.trim() || !email.trim() || !password}
+            disabled={busy || !name.trim() || !email.trim() || !password}
           >
-            إنشاء الحساب
+            {busy ? 'جاري الإنشاء...' : 'إنشاء الحساب'}
           </button>
         ) : (
-          <button className="btn" onClick={doLogin} disabled={!email.trim() || !password}>
-            دخول
+          <button className="btn" onClick={doLogin} disabled={busy || !email.trim() || !password}>
+            {busy ? 'جاري الدخول...' : 'دخول'}
           </button>
         )}
       </div>
