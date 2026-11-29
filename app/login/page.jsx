@@ -46,11 +46,6 @@ export default function Login() {
         <p>ذاكر بأي وقت، حتى بدون نت</p>
       </div>
 
-      <div className="demo-banner">
-        ⚠️ نسخة تجريبية: الحسابات بتنحفظ على هالجهاز بس، وبدون تشفير حقيقي لكلمة السر.
-        الحسابات الآمنة والمزامنة بين الأجهزة بتصير بالمرحلة 3.
-      </div>
-
       <div className="card">
         <div className="tabs">
           <button
