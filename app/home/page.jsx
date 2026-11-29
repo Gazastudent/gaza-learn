@@ -54,6 +54,10 @@ export default function Home() {
           </div>
         ))}
       </div>
+      <Link className="nav-back" href="/subscribe/">
+        ⭐ الاشتراك والباقات
+      </Link>
+      <br />
       <Link className="nav-back" href="/progress/">
         📊 صفحة تقدمي
       </Link>

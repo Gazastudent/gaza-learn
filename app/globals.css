@@ -133,6 +133,47 @@ body {
 .quiz-option.correct { border-color: var(--green); background: #dcfce7; }
 .quiz-option.wrong { border-color: #dc2626; background: #fee2e2; }
 
+/* ===== صفحة الاشتراك ===== */
+.demo-banner {
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  color: #92400e;
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.plan-price {
+  color: var(--green-dark);
+  font-size: 0.95rem;
+}
+
+.plan-features {
+  margin: 8px 20px 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.plan-features li { margin-top: 4px; }
+
+.method-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: #f9fafb;
+  border: 2px solid #d1d5db;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-top: 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-align: right;
+}
+.method-row .meta { font-size: 0.8rem; color: var(--muted); }
+.method-row.selected { border-color: var(--green); background: #e0f2e9; }
+
 .nav-back {
   display: inline-block;
   color: var(--green-dark);
