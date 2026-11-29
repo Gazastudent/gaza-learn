@@ -222,3 +222,33 @@ body {
   font-size: 0.92rem;
 }
 .detail-row span { color: var(--muted); }
+
+/* ===== تبويبات تسجيل الدخول ===== */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tab {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid #d1d5db;
+  border-radius: var(--radius);
+  background: #f9fafb;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+}
+.tab.active {
+  border-color: var(--green);
+  background: #e0f2e9;
+  color: var(--green-dark);
+}
+
+.form-error {
+  color: #b91c1c;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  text-align: center;
+}
