@@ -177,8 +177,8 @@ export default function Subscribe() {
       </div>
 
       <div className="demo-banner">
-        ℹ️ الدفع هون يدوي حاليًا: بتحوّل المبلغ وبترفع إثبات الدفع، ومنراجع الطلب ومنفعّل باقتك خلال 24 ساعة.
-        ما في أي خصم تلقائي من رصيدك.
+        🧪 تجربة أولية (Pilot): نظام الدفع اليدوي وإثبات الدفع لسا قيد التجربة.
+        لا تحوّل أي مبلغ حقيقي هلأ، لأنه ما في حساب أو محفظة دفع معتمدة بعد. ما في أي خصم تلقائي.
       </div>
 
       {step === 'plans' && (
@@ -231,7 +231,7 @@ export default function Subscribe() {
           <h3>
             باقة {picked.name} - {picked.price} {picked.period}
           </h3>
-          <p className="meta">اختر طريقة الدفع (عرض تجريبي فقط، بدون إدخال أي بيانات بنكية):</p>
+          <p className="meta">اختر طريقة الدفع (تجربة أولية فقط، بدون إدخال أي بيانات بنكية):</p>
           {METHODS.map((m) => (
             <button
               key={m.id}
@@ -258,7 +258,7 @@ export default function Subscribe() {
         <div className="card">
           <h3>إثبات الدفع — باقة {picked.name}</h3>
           <p className="meta">
-            ادفع من تطبيق {method.name}، وبعدها أكّد الدفع بأحد الخيارين (واحد منهم بيكفي):
+            (تجربة فقط، لا تحوّل أي مبلغ حقيقي) لو دفعت من {method.name}، بتقدر تجرّب رفع الإثبات بأحد الخيارين (واحد منهم بيكفي):
           </p>
 
           <div className="proof-option">
