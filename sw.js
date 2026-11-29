@@ -1,7 +1,7 @@
 // Service worker بسيط: كاش أول زيارة + كاش الدروس المحمّلة
 // بيخلي التطبيق يفتح حتى لو النت انقطع بعد أول زيارة
 
-const APP_CACHE = 'gazalearn-app-v2';
+const APP_CACHE = 'gazalearn-app-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
