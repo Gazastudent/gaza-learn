@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 // صفحة الاشتراك - المرحلة الأولى (نموذج أولي)
 // تنبيه مهم: هاي نسخة تجريبية للعرض فقط، ما فيها دفع حقيقي ولا بيانات بنكية.
-// الدفع الحقيقي بينضاف لاحقًا بعد ما نربط بوابة دفع رسمية (المرحلة 3).
+// الدفع الحقيقي بينضاف لاحقًا بعد ما نربط السيرفر وبوابة الدفع (المرحلة 3).
 
 const PLANS = [
   {
@@ -53,7 +53,7 @@ function getSubscription() {
 
 export default function Subscribe() {
   const [current, setCurrent] = useState(null);
-  const [step, setStep] = useState('plans'); // plans | method | proof | done
+  const [step, setStep] = useState('plans'); // plans | method | proof | status
   const [picked, setPicked] = useState(null);
   const [method, setMethod] = useState(null);
   const [refNumber, setRefNumber] = useState('');
@@ -65,7 +65,7 @@ export default function Subscribe() {
 
   const choosePlan = (plan) => {
     if (plan.id === 'free') {
-      const sub = { plan: 'free', demo: true, since: Date.now() };
+      const sub = { plan: 'free', status: 'active', demo: true, since: Date.now() };
       localStorage.setItem(SUB_KEY, JSON.stringify(sub));
       setCurrent(sub);
       return;
@@ -86,19 +86,31 @@ export default function Subscribe() {
     // حفظ تجريبي محلي فقط - لا يوجد رفع حقيقي ولا تحقق من الدفع هنا.
     // بالمرحلة 3 (مع السيرفر): الصورة/الرقم بيروحوا للمراجعة وبعدها بيتفعل الاشتراك.
     const sub = {
+      requestId: 'REQ-' + String(Date.now()).slice(-6),
       plan: picked.id,
       method: method.id,
       proof: receiptName ? 'receipt-image' : 'reference-number',
       reference: refNumber || null,
+      receiptName: receiptName || null,
+      status: 'pending', // قيد المراجعة - بالنسخة الحقيقية بتتحول لفعّال بعد مراجعة الإشعار
       demo: true,
       since: Date.now(),
     };
     localStorage.setItem(SUB_KEY, JSON.stringify(sub));
     setCurrent(sub);
-    setStep('done');
+    setStep('status');
   };
 
-  const currentPlan = PLANS.find((p) => p.id === (current?.plan || 'free'));
+  // زر تجريبي لعرض شكل الشاشة بعد تفعيل الاشتراك (بالنسخة الحقيقية التفعيل بصير بعد مراجعة الإشعار)
+  const simulateActivation = () => {
+    const sub = { ...current, status: 'active' };
+    localStorage.setItem(SUB_KEY, JSON.stringify(sub));
+    setCurrent(sub);
+  };
+
+  const planOf = (id) => PLANS.find((p) => p.id === id);
+  const methodOf = (id) => METHODS.find((m) => m.id === id);
+  const currentPlan = planOf(current?.plan || 'free');
 
   return (
     <div className="container">
@@ -116,8 +128,20 @@ export default function Subscribe() {
         <>
           {current && (
             <div className="card">
-              <h3>باقتك الحالية: {currentPlan?.name}</h3>
+              <h3>
+                باقتك الحالية: {currentPlan?.name}{' '}
+                {current.status === 'pending' ? (
+                  <span className="badge todo">قيد المراجعة</span>
+                ) : (
+                  <span className="badge done">فعّالة</span>
+                )}
+              </h3>
               <p className="meta">اشتراك تجريبي محفوظ على جهازك</p>
+              {current.requestId && (
+                <button className="btn secondary" onClick={() => setStep('status')}>
+                  عرض شاشة تأكيد الاشتراك
+                </button>
+              )}
             </div>
           )}
           {PLANS.map((p) => (
@@ -217,17 +241,79 @@ export default function Subscribe() {
         </div>
       )}
 
-      {step === 'done' && (
-        <div className="card" style={{ textAlign: 'center' }}>
-          <h3>🎉 تم استلام طلبك (تجريبي)</h3>
-          <p className="meta">
-            باقة {currentPlan?.name} — بالنسخة الحقيقية بيروح إثبات الدفع للمراجعة، وبعد التأكد
-            منه بيتفعل اشتراكك. هسا محفوظ على جهازك كعرض تجريبي بس.
-          </p>
-          <Link className="btn" href="/home/">
-            العودة للمواد
-          </Link>
-        </div>
+      {step === 'status' && current && (
+        <>
+          <div className="card" style={{ textAlign: 'center' }}>
+            {current.status === 'pending' ? (
+              <>
+                <h3>🎉 تم استلام طلب الاشتراك</h3>
+                <span className="badge todo">قيد المراجعة</span>
+              </>
+            ) : (
+              <>
+                <h3>✅ اشتراكك فعّال</h3>
+                <span className="badge done">مفعّل</span>
+              </>
+            )}
+          </div>
+
+          <div className="card">
+            <h3>تفاصيل الاشتراك</h3>
+            <div className="detail-row">
+              <span>رقم الطلب</span>
+              <strong>{current.requestId || '-'}</strong>
+            </div>
+            <div className="detail-row">
+              <span>الباقة</span>
+              <strong>
+                {currentPlan?.name} - {currentPlan?.price} {currentPlan?.period}
+              </strong>
+            </div>
+            <div className="detail-row">
+              <span>طريقة الدفع</span>
+              <strong>{methodOf(current.method)?.name || '-'}</strong>
+            </div>
+            <div className="detail-row">
+              <span>إثبات الدفع</span>
+              <strong>
+                {current.proof === 'receipt-image'
+                  ? `صورة إشعار (${current.receiptName || 'مرفقة'})`
+                  : `رقم مرجعي: ${current.reference || '-'}`}
+              </strong>
+            </div>
+            <div className="detail-row">
+              <span>التاريخ</span>
+              <strong>{new Date(current.since).toLocaleString('ar')}</strong>
+            </div>
+          </div>
+
+          {current.status === 'pending' ? (
+            <div className="card">
+              <p className="meta" style={{ textAlign: 'center' }}>
+                بالنسخة الحقيقية: بيروح إثبات الدفع للمراجعة، وبعد التأكد منه بيتفعل اشتراكك.
+              </p>
+              <button className="btn" onClick={simulateActivation}>
+                محاكاة تفعيل الاشتراك (للعرض التجريبي)
+              </button>
+            </div>
+          ) : (
+            <div className="card">
+              <h3>ميزات باقتك الفعّالة</h3>
+              <ul className="plan-features">
+                {currentPlan?.features.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              <Link className="btn" href="/home/">
+                ابدأ التعلّم
+              </Link>
+            </div>
+          )}
+
+          <button className="btn secondary" onClick={() => setStep('plans')}>
+            عرض الباقات
+          </button>
+        </>
       )}
 
       <Link className="nav-back" href="/home/">
