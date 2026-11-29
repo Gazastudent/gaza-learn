@@ -252,3 +252,26 @@ body {
   margin-top: 10px;
   text-align: center;
 }
+
+/* ===== اختيار المستوى (توجيهي/جامعة) - أزرار صغيرة بلون مختلف ===== */
+.level-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.level-btn {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid #d1d5db;
+  border-radius: var(--radius);
+  background: #e5e7eb;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.level-btn.selected {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}

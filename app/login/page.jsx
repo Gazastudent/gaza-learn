@@ -98,18 +98,20 @@ export default function Login() {
         {tab === 'register' && (
           <>
             <h3 style={{ marginTop: 16 }}>مستواك الدراسي؟</h3>
-            <button
-              className={level === 'توجيهي' ? 'btn' : 'btn secondary'}
-              onClick={() => setLevel('توجيهي')}
-            >
-              توجيهي
-            </button>
-            <button
-              className={level === 'جامعة' ? 'btn' : 'btn secondary'}
-              onClick={() => setLevel('جامعة')}
-            >
-              جامعة
-            </button>
+            <div className="level-row">
+              <button
+                className={level === 'توجيهي' ? 'level-btn selected' : 'level-btn'}
+                onClick={() => setLevel('توجيهي')}
+              >
+                توجيهي
+              </button>
+              <button
+                className={level === 'جامعة' ? 'level-btn selected' : 'level-btn'}
+                onClick={() => setLevel('جامعة')}
+              >
+                جامعة
+              </button>
+            </div>
           </>
         )}
 
