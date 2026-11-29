@@ -2,7 +2,7 @@
    Strategy: pages = network-first (fresh updates, cached copy when offline),
    hashed static assets = cache-first. Cache name bumped per deploy; after
    activation, open tabs reload once so users see the new version. */
-const CACHE_NAME = 'gazalearn-app-v11';
+const CACHE_NAME = 'gazalearn-app-v12';
 const APP_SHELL = [
   './',
   './index.html',
