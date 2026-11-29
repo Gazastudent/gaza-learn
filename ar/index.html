@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>غزة تتعلم - منصة تعليمية</title>
+  <style>
+    /* ===== التنسيق العام للصفحة ===== */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f4f6f8;
+      color: #222;
+    }
+
+    /* ===== الترويسة ===== */
+    header {
+      background-color: #0f7b3d;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    header p {
+      margin: 5px 0 0;
+    }
+
+    /* ===== قائمة التنقل ===== */
+    nav {
+      background-color: #0a5c2e;
+      text-align: center;
+      padding: 10px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 12px;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== محتوى الصفحة ===== */
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    section {
+      background-color: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+
+    section h2 {
+      color: #0f7b3d;
+      border-bottom: 2px solid #0f7b3d;
+      padding-bottom: 5px;
+    }
+
+    /* ===== كروت المواد ===== */
+    .course {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 10px;
+    }
+
+    .course h3 {
+      margin: 0 0 5px;
+    }
+
+    /* ===== جدول الأسعار ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #0f7b3d;
+      color: white;
+    }
+
+    /* ===== الزر ===== */
+    .button {
+      display: inline-block;
+      background-color: #0f7b3d;
+      color: white;
+      padding: 10px 20px;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+
+    /* ===== التذييل ===== */
+    footer {
+      background-color: #0a5c2e;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== الترويسة ===== -->
+  <header>
+    <h1>غزة تتعلم</h1>
+    <p>التعليم مستمر حتى مع ضعف الإنترنت</p>
+  </header>
+
+  <!-- ===== قائمة التنقل ===== -->
+  <nav>
+    <a href="#home">الرئيسية</a>
+    <a href="#courses">المواد</a>
+    <a href="#pricing">الأسعار</a>
+    <a href="#contact">تواصل معنا</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- ===== قسم الترحيب ===== -->
+    <section id="home">
+      <h2>أهلاً بك</h2>
+      <p>
+        غزة تتعلم هي منصة تعلّم عن بعد لطلاب غزة (توجيهي وجامعة).
+        الطالب يحمّل دروسه عندما يتوفر إنترنت ويذاكرها لاحقًا بدون اتصال.
+      </p>
+      <ul>
+        <li>دروس خفيفة تنحمّل خلال ثوانٍ</li>
+        <li>تعمل على الموبايلات القديمة والشبكات الضعيفة</li>
+        <li>اختبار قصير بعد كل درس</li>
+        <li>استهلاك قليل للبطارية</li>
+      </ul>
+      <a class="button" href="#courses">شاهد المواد</a>
+    </section>
+
+    <!-- ===== قسم المواد ===== -->
+    <section id="courses">
+      <h2>المواد</h2>
+
+      <div class="course">
+        <h3>الرياضيات (توجيهي)</h3>
+        <p>12 درسًا يغطي منهج التوجيهي كاملًا.</p>
+      </div>
+
+      <div class="course">
+        <h3>الفيزياء (توجيهي)</h3>
+        <p>10 دروس بشرح مبسط وأمثلة محلولة.</p>
+      </div>
+
+      <div class="course">
+        <h3>أساسيات البرمجة (جامعة)</h3>
+        <p>مقدمة في تصميم صفحات الويب وحل المشكلات.</p>
+      </div>
+    </section>
+
+    <!-- ===== قسم الأسعار ===== -->
+    <section id="pricing">
+      <h2>باقات الاشتراك</h2>
+      <table>
+        <tr>
+          <th>الباقة</th>
+          <th>السعر</th>
+          <th>الميزات</th>
+        </tr>
+        <tr>
+          <td>مجانية</td>
+          <td>0$</td>
+          <td>دروس أساسية</td>
+        </tr>
+        <tr>
+          <td>طالب</td>
+          <td>3$ شهريًا</td>
+          <td>كل الدروس + الاختبارات</td>
+        </tr>
+        <tr>
+          <td>معلم</td>
+          <td>10$ شهريًا</td>
+          <td>أدوات إدارة الصفوف</td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ===== قسم التواصل ===== -->
+    <section id="contact">
+      <h2>تواصل معنا</h2>
+      <p>البريد الإلكتروني: info@gazalearn.example</p>
+      <p>الموقع: غزة، فلسطين</p>
+    </section>
+
+  </div>
+
+  <!-- ===== التذييل ===== -->
+  <footer>
+    <p>غزة تتعلم &copy; 2026 - صنع بحب من طالب في غزة</p>
+  </footer>
+
+</body>
+</html>
