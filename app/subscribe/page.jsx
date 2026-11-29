@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { canUseCloud, cloudSubmitSubscription, cloudGetMySubscription } from '../../lib/cloud';
 
 // صفحة الاشتراك - المرحلة الأولى (نموذج أولي)
 // تنبيه مهم: هاي نسخة تجريبية للعرض فقط، ما فيها دفع حقيقي ولا بيانات بنكية.
@@ -58,9 +59,30 @@ export default function Subscribe() {
   const [method, setMethod] = useState(null);
   const [refNumber, setRefNumber] = useState('');
   const [receiptName, setReceiptName] = useState('');
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     setCurrent(getSubscription());
+    // المرحلة 3: لو في حساب حقيقي ونت، نجيب حالة آخر طلب من السيرفر
+    if (canUseCloud()) {
+      cloudGetMySubscription().then((row) => {
+        if (row) {
+          const sub = {
+            requestId: row.id.slice(0, 8).toUpperCase(),
+            plan: row.plan,
+            method: row.method,
+            reference: row.reference,
+            status: row.status === 'approved' ? 'active' : row.status === 'rejected' ? 'rejected' : 'pending',
+            cloud: true,
+            since: new Date(row.created_at).getTime(),
+          };
+          localStorage.setItem(SUB_KEY, JSON.stringify(sub));
+          setCurrent(sub);
+        }
+      });
+    }
   }, []);
 
   const choosePlan = (plan) => {
@@ -82,9 +104,43 @@ export default function Subscribe() {
     setStep('proof');
   };
 
-  const submitProof = () => {
-    // حفظ تجريبي محلي فقط - لا يوجد رفع حقيقي ولا تحقق من الدفع هنا.
-    // بالمرحلة 3 (مع السيرفر): الصورة/الرقم بيروحوا للمراجعة وبعدها بيتفعل الاشتراك.
+  const submitProof = async () => {
+    if (busy) return;
+    setBusy(true);
+    setSubmitError('');
+    // المرحلة 3: إرسال حقيقي للسيرفر (صورة الإشعار + الرقم المرجعي للمراجعة)
+    if (canUseCloud()) {
+      const res = await cloudSubmitSubscription({
+        plan: picked.id,
+        method: method.id,
+        reference: refNumber || null,
+        receiptFile,
+      });
+      if (res.ok) {
+        const sub = {
+          requestId: res.requestId,
+          plan: picked.id,
+          method: method.id,
+          proof: receiptFile ? 'receipt-image' : 'reference-number',
+          reference: refNumber || null,
+          receiptName: receiptFile?.name || null,
+          status: 'pending',
+          cloud: true,
+          since: Date.now(),
+        };
+        localStorage.setItem(SUB_KEY, JSON.stringify(sub));
+        setCurrent(sub);
+        setBusy(false);
+        setStep('status');
+        return;
+      }
+      // ما في حساب سيرفر أو خطأ شبكة: نكمل محلي مثل قبل
+      if (res.error && !res.error.includes('حساب')) {
+        setSubmitError(res.error);
+        setBusy(false);
+        return;
+      }
+    }
     const sub = {
       requestId: 'REQ-' + String(Date.now()).slice(-6),
       plan: picked.id,
@@ -92,12 +148,13 @@ export default function Subscribe() {
       proof: receiptName ? 'receipt-image' : 'reference-number',
       reference: refNumber || null,
       receiptName: receiptName || null,
-      status: 'pending', // قيد المراجعة - بالنسخة الحقيقية بتتحول لفعّال بعد مراجعة الإشعار
+      status: 'pending',
       demo: true,
       since: Date.now(),
     };
     localStorage.setItem(SUB_KEY, JSON.stringify(sub));
     setCurrent(sub);
+    setBusy(false);
     setStep('status');
   };
 
@@ -211,7 +268,10 @@ export default function Subscribe() {
               type="file"
               accept="image/*"
               className="file-input"
-              onChange={(e) => setReceiptName(e.target.files?.[0]?.name || '')}
+              onChange={(e) => {
+                setReceiptName(e.target.files?.[0]?.name || '');
+                setReceiptFile(e.target.files?.[0] || null);
+              }}
             />
             {receiptName && <p className="meta">✅ تم اختيار: {receiptName}</p>}
           </div>
@@ -228,12 +288,13 @@ export default function Subscribe() {
             />
           </div>
 
+          {submitError && <p className="form-error">{submitError}</p>}
           <button
             className="btn"
             onClick={submitProof}
-            disabled={!receiptName && !refNumber}
+            disabled={busy || (!receiptName && !refNumber)}
           >
-            إرسال إثبات الدفع (تجريبي)
+            {busy ? 'جاري الإرسال...' : 'إرسال إثبات الدفع'}
           </button>
           <button className="btn secondary" onClick={() => setStep('method')}>
             رجوع
@@ -244,7 +305,12 @@ export default function Subscribe() {
       {step === 'status' && current && (
         <>
           <div className="card" style={{ textAlign: 'center' }}>
-            {current.status === 'pending' ? (
+            {current.status === 'rejected' ? (
+              <>
+                <h3>❌ تم رفض الطلب</h3>
+                <span className="badge todo">مرفوض</span>
+              </>
+            ) : current.status === 'pending' ? (
               <>
                 <h3>🎉 تم استلام طلب الاشتراك</h3>
                 <span className="badge todo">قيد المراجعة</span>
@@ -287,14 +353,24 @@ export default function Subscribe() {
             </div>
           </div>
 
-          {current.status === 'pending' ? (
+          {current.status === 'rejected' ? (
             <div className="card">
               <p className="meta" style={{ textAlign: 'center' }}>
-                بالنسخة الحقيقية: بيروح إثبات الدفع للمراجعة، وبعد التأكد منه بيتفعل اشتراكك.
+                للأسف انرفض الطلب. تأكد من الرقم المرجعي أو صورة الإشعار وأعد المحاولة.
               </p>
-              <button className="btn" onClick={simulateActivation}>
-                محاكاة تفعيل الاشتراك (للعرض التجريبي)
-              </button>
+            </div>
+          ) : current.status === 'pending' ? (
+            <div className="card">
+              <p className="meta" style={{ textAlign: 'center' }}>
+                {current.cloud
+                  ? 'وصل طلبك للإدارة. بعد مراجعة إثبات الدفع بيتفعل اشتراكك، وراح تلاقي الحالة هون محدثة.'
+                  : 'طلبك محفوظ على جهازك (عرض تجريبي). سجّل دخول بحساب حقيقي مع إنترنت عشان يوصل للمراجعة.'}
+              </p>
+              {!current.cloud && (
+                <button className="btn" onClick={simulateActivation}>
+                  محاكاة تفعيل الاشتراك (للعرض التجريبي)
+                </button>
+              )}
             </div>
           ) : (
             <div className="card">
