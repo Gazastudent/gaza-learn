@@ -456,3 +456,7 @@ body {
   outline: 3px solid rgba(14, 124, 74, 0.35);
   outline-offset: 2px;
 }
+
+.hero-img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px;margin:0 0 16px;box-shadow:0 6px 18px rgba(6,95,70,.18)}
+.student-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.student-strip img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;box-shadow:0 4px 12px rgba(6,95,70,.15)}

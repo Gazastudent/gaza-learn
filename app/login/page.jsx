@@ -64,6 +64,7 @@ export default function Login() {
         <h1>غزة تتعلم 🎓</h1>
         <p>ذاكر بأي وقت، حتى بدون نت</p>
       </div>
+      <img className="hero-img" src="/gaza-learn/images/students-1.webp" width="720" height="480" alt="طالبات جامعيات يذاكرن" decoding="async" />
 
       <div className="card">
         <div className="tabs">

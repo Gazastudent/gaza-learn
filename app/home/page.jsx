@@ -45,6 +45,10 @@ export default function Home() {
         <h1>أهلًا {profile?.name || ''} 👋</h1>
         <p>{profile?.level || ''} - اختر المادة وابدأ</p>
       </div>
+      <div className="student-strip">
+        <img src="/gaza-learn/images/students-2.webp" width="720" height="480" alt="طالب جامعي يذاكر على اللابتوب" loading="lazy" decoding="async" />
+        <img src="/gaza-learn/images/students-1.webp" width="720" height="480" alt="طالبات جامعيات يذاكرن" loading="lazy" decoding="async" />
+      </div>
       {!online && (
         <div className="offline-note">أنت بدون نت هسا. الدروس المحمّلة شغالة عادي ✅</div>
       )}
