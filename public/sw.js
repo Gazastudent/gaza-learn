@@ -1,36 +1,55 @@
-// Service worker بسيط: كاش أول زيارة + كاش الدروس المحمّلة
-// بيخلي التطبيق يفتح حتى لو النت انقطع بعد أول زيارة
-
-const APP_CACHE = 'gazalearn-app-v7';
+/* Gaza Learn service worker
+   Strategy: pages = network-first (fresh updates, cached copy when offline),
+   hashed static assets = cache-first. Cache name bumped per deploy; after
+   activation, open tabs reload once so users see the new version. */
+const CACHE_NAME = 'gazalearn-app-v8';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './favicon.ico'
+];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== APP_CACHE && k !== 'gazalearn-lessons').map((k) => caches.delete(k)))).then(() => clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: 'window' }))
+      .then((clients) => { clients.forEach((client) => { try { client.navigate(client.url); } catch (e) {} }); })
+  );
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Pages: network first so updates appear right away; cache when offline.
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    event.respondWith(
+      fetch(request).then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        return response;
+      }).catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Static assets (content-hashed): cache first, then network.
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((res) => {
-          if (res.ok && new URL(event.request.url).origin === location.origin) {
-            const clone = res.clone();
-            caches.open(APP_CACHE).then((c) => c.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => {
-          // بدون نت والصفحة مش بالكاش: رجّع الصفحة الرئيسية لو موجودة
-          if (event.request.mode === 'navigate') {
-            return caches.match('./', { ignoreSearch: true });
-          }
-          return Response.error();
-        });
-    })
+    caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      return response;
+    }).catch(() => cached))
   );
 });
