@@ -1,212 +1,372 @@
+/* ===== غزة تتعلم — نظام التصميم ===== */
+@font-face {
+  font-family: 'Tajawal';
+  src: url('/gaza-learn/fonts/tajawal-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Tajawal';
+  src: url('/gaza-learn/fonts/tajawal-500.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Tajawal';
+  src: url('/gaza-learn/fonts/tajawal-700.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Tajawal';
+  src: url('/gaza-learn/fonts/tajawal-800.woff2') format('woff2');
+  font-weight: 800; font-style: normal; font-display: swap;
+}
+
 :root {
-  --green: #0f7b3d;
-  --green-dark: #0a5c2e;
-  --bg: #f6f8f6;
+  /* لوحة ألوان متناسقة: أخضر زمردي + ذهبي دافئ */
+  --green: #0e7c4a;
+  --green-bright: #15a05f;
+  --green-dark: #095738;
+  --green-soft: #e3f3ea;
+  --gold: #d9930d;
+  --gold-soft: #fdf3df;
+  --blue: #2563eb;
+  --red: #d33f3f;
+  --red-soft: #fdecec;
+  --bg: #f4f6f4;
   --card: #ffffff;
-  --text: #1a1a1a;
-  --muted: #6b7280;
-  --radius: 14px;
+  --text: #22302a;
+  --muted: #68786f;
+  --border: #e2e8e3;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow-sm: 0 1px 2px rgba(16, 58, 40, 0.05), 0 2px 8px rgba(16, 58, 40, 0.06);
+  --shadow-md: 0 6px 20px rgba(16, 58, 40, 0.12);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-  background: var(--bg);
+  font-family: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+  background:
+    radial-gradient(1200px 500px at 50% -180px, #e8f2ec 0%, rgba(232, 242, 236, 0) 70%),
+    var(--bg);
   color: var(--text);
   min-height: 100vh;
+  line-height: 1.7;
 }
 
 .container {
   max-width: 720px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 0 16px 32px;
 }
 
+/* ===== الترويسة ===== */
 .app-header {
-  background: var(--green);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(140deg, var(--green-dark) 0%, var(--green) 55%, var(--green-bright) 100%);
   color: #fff;
-  padding: 20px 16px;
-  border-radius: 0 0 20px 20px;
+  padding: 30px 22px 26px;
+  margin: 0 -16px;
+  border-radius: 0 0 28px 28px;
+  box-shadow: var(--shadow-md);
 }
-.app-header h1 { font-size: 1.4rem; }
-.app-header p { opacity: 0.9; font-size: 0.9rem; margin-top: 4px; }
+.app-header::before,
+.app-header::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+.app-header::before { width: 180px; height: 180px; top: -70px; left: -50px; }
+.app-header::after { width: 110px; height: 110px; bottom: -50px; left: 22%; }
+.app-header h1 {
+  position: relative;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.app-header p {
+  position: relative;
+  opacity: 0.92;
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-top: 6px;
+}
 
+/* ===== البطاقات ===== */
 .card {
   background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
-  margin-top: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  padding: 18px;
+  margin-top: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
-.card h3 { font-size: 1.05rem; }
+.card h3 { font-size: 1.08rem; font-weight: 700; }
 .card .meta { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
 
+.course-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--green-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 10px;
+}
+
+/* ===== الأزرار ===== */
 .btn {
   display: block;
   width: 100%;
-  background: var(--green);
+  background: linear-gradient(135deg, var(--green-bright), var(--green));
   color: #fff;
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 14px;
+  font-family: inherit;
   font-size: 1.05rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   text-align: center;
   text-decoration: none;
-  margin-top: 12px;
+  margin-top: 14px;
+  box-shadow: 0 4px 14px rgba(14, 124, 74, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
 }
-.btn:active { background: var(--green-dark); }
-.btn.secondary { background: #e5e7eb; color: var(--text); }
-.btn:disabled { background: #9ca3af; cursor: default; }
+.btn:hover { box-shadow: 0 6px 18px rgba(14, 124, 74, 0.34); }
+.btn:active { transform: translateY(1px) scale(0.995); }
+.btn.secondary {
+  background: var(--green-soft);
+  color: var(--green-dark);
+  box-shadow: none;
+}
+.btn.secondary:hover { background: #d6ecdf; }
+.btn:disabled {
+  background: #d7ddd9;
+  color: #8a968f;
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
 
+/* ===== الحقول ===== */
 .input {
   width: 100%;
-  padding: 14px;
-  font-size: 1.1rem;
-  border: 2px solid #d1d5db;
-  border-radius: var(--radius);
-  margin-top: 8px;
+  padding: 13px 16px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fbfdfb;
+  margin-top: 10px;
   text-align: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.input:focus { outline: none; border-color: var(--green); }
+.input::placeholder { color: #9aa8a0; }
+.input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(14, 124, 74, 0.12);
+  background: #fff;
+}
 
+/* ===== الدروس ===== */
 .lesson-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px 16px;
-  margin-top: 10px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  margin-top: 12px;
+  box-shadow: var(--shadow-sm);
   text-decoration: none;
   color: var(--text);
+  transition: border-color 0.15s ease, transform 0.15s ease;
 }
+.lesson-row:hover { border-color: var(--green-bright); transform: translateY(-1px); }
 .lesson-row .meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
 .badge {
-  font-size: 0.8rem;
-  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 12px;
   border-radius: 999px;
   white-space: nowrap;
 }
-.badge.done { background: #dcfce7; color: #166534; }
-.badge.todo { background: #e0f2e9; color: var(--green-dark); }
+.badge.done { background: var(--green-soft); color: var(--green-dark); }
+.badge.todo { background: var(--gold-soft); color: #8a5f0a; }
 
+/* ===== شريط التقدم ===== */
 .progress-bar {
-  height: 8px;
-  background: #e5e7eb;
+  height: 9px;
+  background: #e8ede9;
   border-radius: 999px;
   overflow: hidden;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 .progress-bar > div {
   height: 100%;
-  background: var(--green);
+  background: linear-gradient(90deg, var(--green), var(--green-bright));
   border-radius: 999px;
+  transition: width 0.4s ease;
 }
 
 .offline-note {
-  background: #fffbeb;
-  color: #92400e;
-  border-radius: var(--radius);
+  background: var(--gold-soft);
+  border: 1px solid #efd9a7;
+  color: #8a5f0a;
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
-  font-size: 0.85rem;
-  margin-top: 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-top: 14px;
 }
 
+/* ===== الاختبار ===== */
 .quiz-option {
   display: block;
   width: 100%;
   text-align: right;
+  font-family: inherit;
   background: var(--card);
-  border: 2px solid #d1d5db;
-  border-radius: var(--radius);
-  padding: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
   font-size: 1.05rem;
+  color: var(--text);
   margin-top: 10px;
   cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
 }
-.quiz-option.correct { border-color: var(--green); background: #dcfce7; }
-.quiz-option.wrong { border-color: #dc2626; background: #fee2e2; }
+.quiz-option:hover { border-color: var(--green-bright); }
+.quiz-option.correct { border-color: var(--green); background: var(--green-soft); font-weight: 700; }
+.quiz-option.wrong { border-color: var(--red); background: var(--red-soft); }
 
 /* ===== صفحة الاشتراك ===== */
 .demo-banner {
-  background: #fef3c7;
-  border: 2px solid #f59e0b;
-  color: #92400e;
-  border-radius: var(--radius);
+  background: var(--gold-soft);
+  border: 1.5px solid #ecc374;
+  color: #8a5f0a;
+  border-radius: var(--radius-sm);
   padding: 12px 16px;
-  margin-top: 12px;
+  margin-top: 14px;
   font-size: 0.9rem;
-  line-height: 1.6;
+  font-weight: 500;
+  line-height: 1.7;
 }
 
 .plan-price {
-  color: var(--green-dark);
-  font-size: 0.95rem;
+  color: var(--green);
+  font-size: 1rem;
+  font-weight: 800;
 }
 
 .plan-features {
-  margin: 8px 20px 0;
+  margin: 10px 20px 0;
   color: var(--text);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
-.plan-features li { margin-top: 4px; }
+.plan-features li { margin-top: 5px; }
+.plan-features li::marker { color: var(--green-bright); }
 
 .method-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  background: #f9fafb;
-  border: 2px solid #d1d5db;
-  border-radius: var(--radius);
+  font-family: inherit;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 14px 16px;
   margin-top: 10px;
   font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
   cursor: pointer;
   text-align: right;
+  transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
 }
-.method-row .meta { font-size: 0.8rem; color: var(--muted); }
-.method-row.selected { border-color: var(--green); background: #e0f2e9; }
+.method-row .meta { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+.method-row:hover { border-color: var(--green-bright); }
+.method-row.selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+  box-shadow: 0 0 0 3px rgba(14, 124, 74, 0.1);
+}
 
-/* ===== خطوة إثبات الدفع ===== */
 .proof-option {
-  border: 1px solid #e5e7eb;
-  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 14px;
   margin-top: 12px;
+  background: #fbfdfb;
 }
 .proof-option h4 { font-size: 0.95rem; color: var(--green-dark); }
 
 .file-input {
   width: 100%;
   margin-top: 10px;
-  padding: 12px;
-  border: 2px dashed #d1d5db;
-  border-radius: var(--radius);
-  background: #f9fafb;
+  padding: 14px;
+  border: 2px dashed #c6d2ca;
+  border-radius: var(--radius-sm);
+  background: #fbfdfb;
+  font-family: inherit;
 }
 
+/* ===== روابط ===== */
 .nav-back {
   display: inline-block;
   color: var(--green-dark);
   text-decoration: none;
-  font-size: 0.9rem;
-  margin-top: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: background 0.12s ease;
 }
+.nav-back:hover { background: var(--green-soft); }
 
-/* تابلت: عمودين */
+.quick-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.quick-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 8px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+.quick-link:hover { border-color: var(--green-bright); transform: translateY(-1px); }
+.quick-link .ql-icon { font-size: 1.5rem; }
+
+/* ===== شبكة ===== */
 @media (min-width: 600px) {
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .grid .card, .grid .lesson-row { margin-top: 0; }
 }
-
-/* كمبيوتر: عرض أوسع */
 @media (min-width: 1024px) {
   .container { max-width: 960px; }
   .grid { grid-template-columns: 1fr 1fr 1fr; }
@@ -217,61 +377,82 @@ body {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid #f0f0f0;
-  font-size: 0.92rem;
+  padding: 11px 0;
+  border-bottom: 1px solid #eef2ee;
+  font-size: 0.93rem;
 }
+.detail-row:last-child { border-bottom: none; }
 .detail-row span { color: var(--muted); }
+.detail-row strong { font-weight: 700; }
 
 /* ===== تبويبات تسجيل الدخول ===== */
 .tabs {
   display: flex;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 4px;
+  margin-bottom: 16px;
+  background: #eef2ef;
+  border-radius: var(--radius-sm);
+  padding: 4px;
 }
 .tab {
   flex: 1;
-  padding: 12px;
-  border: 2px solid #d1d5db;
-  border-radius: var(--radius);
-  background: #f9fafb;
+  padding: 11px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  font-family: inherit;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  color: var(--text);
+  color: var(--muted);
+  transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 .tab.active {
-  border-color: var(--green);
-  background: #e0f2e9;
+  background: #fff;
   color: var(--green-dark);
+  box-shadow: var(--shadow-sm);
 }
 
 .form-error {
-  color: #b91c1c;
+  color: var(--red);
+  background: var(--red-soft);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
   font-size: 0.9rem;
-  margin-top: 10px;
+  font-weight: 500;
+  margin-top: 12px;
   text-align: center;
 }
 
-/* ===== اختيار المستوى (توجيهي/جامعة) - أزرار صغيرة بلون مختلف ===== */
+/* ===== اختيار المستوى ===== */
 .level-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   margin-top: 8px;
 }
 .level-btn {
   flex: 1;
-  padding: 10px;
-  border: 2px solid #d1d5db;
-  border-radius: var(--radius);
-  background: #e5e7eb;
+  padding: 11px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #f1f4f2;
   color: var(--text);
+  font-family: inherit;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
 }
+.level-btn:hover { border-color: var(--blue); }
 .level-btn.selected {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--blue);
+  border-color: var(--blue);
   color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+/* ===== تركيز لوحة المفاتيح ===== */
+:focus-visible {
+  outline: 3px solid rgba(14, 124, 74, 0.35);
+  outline-offset: 2px;
 }

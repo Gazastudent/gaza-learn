@@ -29,6 +29,7 @@ export default function Home() {
   }, []);
 
   const shown = profile ? courses.filter((c) => c.level === profile.level) : courses;
+  const icons = { 'tawjihi-math': '📐', 'tawjihi-arabic': '📖' };
 
   return (
     <div className="container">
@@ -42,7 +43,8 @@ export default function Home() {
       <div className="grid">
         {shown.map((c) => (
           <div className="card" key={c.id}>
-            <h3>📚 {c.title}</h3>
+            <div className="course-icon">{icons[c.id] || '📚'}</div>
+            <h3>{c.title}</h3>
             <p className="meta">{c.description}</p>
             <div className="progress-bar">
               <div style={{ width: `${progress[c.id] || 0}%` }} />
@@ -54,17 +56,20 @@ export default function Home() {
           </div>
         ))}
       </div>
-      <Link className="nav-back" href="/account/">
-        👤 حسابي
-      </Link>
-      <br />
-      <Link className="nav-back" href="/subscribe/">
-        ⭐ الاشتراك والباقات
-      </Link>
-      <br />
-      <Link className="nav-back" href="/progress/">
-        📊 صفحة تقدمي
-      </Link>
+      <div className="quick-links">
+        <Link className="quick-link" href="/account/">
+          <span className="ql-icon">👤</span>
+          حسابي
+        </Link>
+        <Link className="quick-link" href="/subscribe/">
+          <span className="ql-icon">⭐</span>
+          الاشتراك
+        </Link>
+        <Link className="quick-link" href="/progress/">
+          <span className="ql-icon">📊</span>
+          تقدمي
+        </Link>
+      </div>
     </div>
   );
 }
