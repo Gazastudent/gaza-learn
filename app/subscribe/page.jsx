@@ -53,9 +53,11 @@ function getSubscription() {
 
 export default function Subscribe() {
   const [current, setCurrent] = useState(null);
-  const [step, setStep] = useState('plans'); // plans | method | done
+  const [step, setStep] = useState('plans'); // plans | method | proof | done
   const [picked, setPicked] = useState(null);
   const [method, setMethod] = useState(null);
+  const [refNumber, setRefNumber] = useState('');
+  const [receiptName, setReceiptName] = useState('');
 
   useEffect(() => {
     setCurrent(getSubscription());
@@ -74,10 +76,20 @@ export default function Subscribe() {
   };
 
   const confirmDemo = () => {
-    // حفظ تجريبي محلي فقط - لا يوجد أي دفع حقيقي هنا
+    // بعد اختيار طريقة الدفع: خطوة إثبات الدفع (صورة إشعار أو رقم مرجعي)
+    setRefNumber('');
+    setReceiptName('');
+    setStep('proof');
+  };
+
+  const submitProof = () => {
+    // حفظ تجريبي محلي فقط - لا يوجد رفع حقيقي ولا تحقق من الدفع هنا.
+    // بالمرحلة 3 (مع السيرفر): الصورة/الرقم بيروحوا للمراجعة وبعدها بيتفعل الاشتراك.
     const sub = {
       plan: picked.id,
       method: method.id,
+      proof: receiptName ? 'receipt-image' : 'reference-number',
+      reference: refNumber || null,
       demo: true,
       since: Date.now(),
     };
@@ -153,7 +165,7 @@ export default function Subscribe() {
             </button>
           ))}
           <button className="btn" onClick={confirmDemo} disabled={!method}>
-            تأكيد الاشتراك التجريبي
+            متابعة لتأكيد الدفع
           </button>
           <button className="btn secondary" onClick={() => setStep('plans')}>
             رجوع
@@ -161,12 +173,56 @@ export default function Subscribe() {
         </div>
       )}
 
+      {step === 'proof' && picked && method && (
+        <div className="card">
+          <h3>إثبات الدفع — باقة {picked.name}</h3>
+          <p className="meta">
+            ادفع من تطبيق {method.name}، وبعدها أكّد الدفع بأحد الخيارين (واحد منهم بيكفي):
+          </p>
+
+          <div className="proof-option">
+            <h4>الخيار 1: صورة إشعار الدفع 📷</h4>
+            <p className="meta">لازم يكون الرقم المرجعي للعملية واضح بالصورة</p>
+            <input
+              type="file"
+              accept="image/*"
+              className="file-input"
+              onChange={(e) => setReceiptName(e.target.files?.[0]?.name || '')}
+            />
+            {receiptName && <p className="meta">✅ تم اختيار: {receiptName}</p>}
+          </div>
+
+          <div className="proof-option">
+            <h4>الخيار 2: الرقم المرجعي يدويًا ✍️</h4>
+            <input
+              type="text"
+              inputMode="numeric"
+              className="input"
+              placeholder="اكتب الرقم المرجعي هون"
+              value={refNumber}
+              onChange={(e) => setRefNumber(e.target.value.trim())}
+            />
+          </div>
+
+          <button
+            className="btn"
+            onClick={submitProof}
+            disabled={!receiptName && !refNumber}
+          >
+            إرسال إثبات الدفع (تجريبي)
+          </button>
+          <button className="btn secondary" onClick={() => setStep('method')}>
+            رجوع
+          </button>
+        </div>
+      )}
+
       {step === 'done' && (
         <div className="card" style={{ textAlign: 'center' }}>
-          <h3>🎉 اشتراكك التجريبي فعّال!</h3>
+          <h3>🎉 تم استلام طلبك (تجريبي)</h3>
           <p className="meta">
-            باقة {currentPlan?.name} — محفوظة على جهازك كعرض تجريبي. لما نضيف الدفع الحقيقي
-            بالمرحلة 3 راح يتحول لاشتراك فعلي.
+            باقة {currentPlan?.name} — بالنسخة الحقيقية بيروح إثبات الدفع للمراجعة، وبعد التأكد
+            منه بيتفعل اشتراكك. هسا محفوظ على جهازك كعرض تجريبي بس.
           </p>
           <Link className="btn" href="/home/">
             العودة للمواد
